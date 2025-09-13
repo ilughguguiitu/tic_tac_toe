@@ -1,11 +1,9 @@
 from tkinter import *
 from tkinter import ttk
 
-
-
 CROSS = '\u274C'
 CIRCLE = '\U0001F7E2'
-pink = '#ffc0cb'
+PINK = '#ffc0cb'
 
 cross_turn = True
 
@@ -23,6 +21,17 @@ root.title("Tic Tac Toe")
 root.geometry("500x500")
 
 style = ttk.Style()
+
+style.theme_use("default")  # используем тему, которая позволяет менять цвет кнопок
+
+# Стиль обычных кнопок
+style.configure('TButton', font=('Arial', 24), padding=6, relief='flat')
+
+# Стиль для победных кнопок
+style.configure('Pink.TButton', background=PINK, relief='flat', padding=6)
+style.map('Pink.TButton',
+          background=[('disabled', PINK)],
+          foreground=[('disabled', 'black')])
 
 for c in range(3): root.columnconfigure(index=c, weight=1)
 for r in range(3): root.rowconfigure(index=r, weight=1)
@@ -46,10 +55,10 @@ def clicked(event):
 
     cliked_btn = event.widget
 
-    print(cliked_btn['state'])
-    print(cliked_btn.grid_info())
+    # print(cliked_btn.state())
+    # print(cliked_btn.grid_info())
 
-    if cliked_btn['state'] == 'normal':
+    if 'disabled' not in cliked_btn.state():
         if cross_turn:
             cliked_btn['text'] = CROSS
         else:
@@ -62,13 +71,16 @@ def clicked(event):
 
         win_obj = check_win(cage)
 
-        if not win_obj is None:
+        if win_obj is not None:
             disable_all_buttons()
             global all_buttons
             for coordinates in win_obj['Cells']:
                 global style
-                style.configure('Pink.TButton', background=pink)
+                style.configure('Pink.TButton', background=PINK)
+                style.map('Pink.TButton',
+                          background=[('active', PINK), ('disabled', PINK)])
                 all_buttons[coordinates[0]][coordinates[1]].config(style='Pink.TButton')
+                print(all_buttons[coordinates[0]][coordinates[1]].grid_info())
 
                 global winner_text
                 winner_text['text'] = 'Winner: ' + win_obj['Winner']
@@ -89,7 +101,7 @@ def check_win(l_cage):
             return {
                 'Winner': l_cage[0][column],
                 'Cells': [
-                    (0, column), (1, column), (1, column)
+                    (0, column), (1, column), (2, column)
                 ]
             }
 
